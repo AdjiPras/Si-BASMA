@@ -404,10 +404,10 @@
 
                         {% if request.user.is_staff %}
                         <li
-                            class="nav-item {% if request.resolver_match.url_name == 'master_bahan' or request.resolver_match.url_name == 'kategori_list' or request.resolver_match.url_name == 'siklus_list' %}menu-open{% endif %}">
+                            class="nav-item {% if request.resolver_match.url_name == 'master_bahan' or request.resolver_match.url_name == 'kategori_list' or request.resolver_match.url_name == 'siklus_list' or request.resolver_match.url_name == 'rekap_list' %}menu-open{% endif %}">
 
                             <a href="#"
-                                class="nav-link {% if request.resolver_match.url_name == 'master_bahan' or request.resolver_match.url_name == 'kategori_list' or request.resolver_match.url_name == 'siklus_list' %}active{% endif %}">
+                                class="nav-link {% if request.resolver_match.url_name == 'master_bahan' or request.resolver_match.url_name == 'kategori_list' or request.resolver_match.url_name == 'siklus_list' or request.resolver_match.url_name == 'rekap_list' %}active{% endif %}">
                                 <i class="nav-icon bi bi-database-fill-check"></i>
                                 <p>
                                     Master Data
@@ -439,6 +439,7 @@
                                         <p>Siklus</p>
                                     </a>
                                 </li>
+
                             </ul>
 
                         </li>
@@ -474,7 +475,15 @@
                                 </li>
                             </ul>
                         </li>
-
+                        
+                        <li
+                            class="nav-item {% if request.resolver_match.url_name == 'belanja_list' %}menu-open{% endif %}">
+                            <a href="{% url 'belanja_list' %}"
+                                class="nav-link {% if request.resolver_match.url_name == 'belanja_list' %}active{% endif %}">
+                                <i class="nav-icon bi bi-bag-check-fill"></i>
+                                <p>Belanja</p>
+                            </a>
+                        </li>
 
                         {% if request.user.is_superuser %}
                         <li
@@ -486,6 +495,7 @@
                             </a>
                         </li>
                         {% endif %}
+
 
                     </ul>
                 </nav>

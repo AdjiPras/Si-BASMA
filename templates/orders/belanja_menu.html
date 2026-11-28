@@ -1,0 +1,587 @@
+{% extends 'orders/base.html' %}
+{% load static %}
+
+{% block title %}Belanja | Si-BASMA{% endblock %}
+
+{% block header_title %}
+    <h5 class="mb-0">Belanja</h5>
+{% endblock %}
+
+{% block content %}
+<main class="app-main">
+
+    <div class="app-content-header py-3">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-sm-6"></div>
+
+                <div class="col-sm-6 d-flex justify-content-end">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Belanja</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-3">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-9">
+
+                <!-- FILTER -->
+                <div class="card mb-3">
+
+                    <div class="card-body">
+
+                        <form method="get"
+                              class="row g-2 align-items-center">
+
+                            <!-- SEARCH -->
+                            <div class="col-md-4">
+
+                                <input type="text"
+                                       name="q"
+                                       class="form-control"
+                                       placeholder="Cari hari atau nama bahan..."
+                                       value="{{ q }}">
+
+                            </div>
+
+                            <!-- FILTER HARI -->
+                            <div class="col-md-3">
+
+                                <select name="hari"
+                                        class="form-select">
+
+                                    <option value="">Semua Hari</option>
+                                    <option value="Senin" {% if hari_aktif|lower == "senin" %}selected{% endif %}>Senin</option>
+                                    <option value="Selasa" {% if hari_aktif|lower == "selasa" %}selected{% endif %}>Selasa</option>
+                                    <option value="Rabu" {% if hari_aktif|lower == "rabu" %}selected{% endif %}>Rabu</option>
+                                    <option value="Kamis" {% if hari_aktif|lower == "kamis" %}selected{% endif %}>Kamis</option>
+                                    <option value="Jumat" {% if hari_aktif|lower == "jumat" %}selected{% endif %}>Jumat</option>
+                                    <option value="Sabtu" {% if hari_aktif|lower == "sabtu" %}selected{% endif %}>Sabtu</option>
+                                    <option value="Minggu" {% if hari_aktif|lower == "minggu" %}selected{% endif %}>Minggu</option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- BUTTON FILTER -->
+                            <div class="col-md-2">
+
+                                <button type="submit"
+                                        class="btn btn-secondary w-100">
+
+                                    <i class="bi bi-search"></i>
+                                    Filter
+
+                                </button>
+
+                            </div>
+
+                            <!-- BUTTON TAMBAH -->
+                            <div class="col-md-3 text-end">
+
+                                <button type="button"
+                                        class="btn btn-success btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalTambahBelanja">
+
+                                    <i class="bi bi-plus-circle"></i>
+                                    Tambah Belanja
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="card mb-4">
+
+                    <div class="card-header" style="background-color: #025697; color: aliceblue;">
+                        <h3 class="card-title">
+                            Daftar Belanja
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <table class="table table-bordered table-hover">
+
+                            <thead class="text-center">
+                                <tr>
+                                    <th width="10">#</th>
+                                    <th>Hari</th>
+                                    <th>Bahan</th>
+                                    <th>Jumlah</th>
+                                    <th width="120">Aksi</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in page_obj %}
+                                <tr class="align-middle">
+
+                                    <td class="text-center">
+                                        {{ forloop.counter0|add:page_obj.start_index }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ item.hari }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.bahan.nama }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ item.jumlah }} {{ item.bahan.satuan }}
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <!-- EDIT -->
+                                        <button type="button"
+                                                class="btn btn-warning btn-sm btn-edit-belanja"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEditBelanja"
+                                                data-id="{{ item.id }}"
+                                                data-hari="{{ item.hari }}"
+                                                data-bahan-id="{{ item.bahan.id }}"
+                                                data-jumlah="{{ item.jumlah }}">
+
+                                            <i class="bi bi-pencil"></i>
+
+                                        </button>
+
+                                        <!-- DELETE -->
+                                        <form method="post"
+                                              action="{% url 'belanja_delete' item.pk %}"
+                                              class="d-inline form-delete">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                                {% empty %}
+                                <tr>
+
+                                    <td colspan="5"
+                                        class="text-center text-muted py-4">
+
+                                        Data belanja belum ada
+
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- PAGINATION -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="d-flex justify-content-center mt-4">
+
+                            <nav>
+
+                                <ul class="pagination">
+
+                                    {% if page_obj.has_previous %}
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           href="?page={{ page_obj.previous_page_number }}&q={{ q }}&hari={{ hari_aktif }}">
+
+                                            Previous
+
+                                        </a>
+
+                                    </li>
+                                    {% endif %}
+
+                                    {% for num in page_obj.paginator.page_range %}
+
+                                        {% if page_obj.number == num %}
+                                        <li class="page-item active">
+
+                                            <span class="page-link">
+                                                {{ num }}
+                                            </span>
+
+                                        </li>
+
+                                        {% else %}
+                                        <li class="page-item">
+
+                                            <a class="page-link"
+                                               href="?page={{ num }}&q={{ q }}&hari={{ hari_aktif }}">
+
+                                                {{ num }}
+
+                                            </a>
+
+                                        </li>
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                    {% if page_obj.has_next %}
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           href="?page={{ page_obj.next_page_number }}&q={{ q }}&hari={{ hari_aktif }}">
+
+                                            Next
+
+                                        </a>
+
+                                    </li>
+                                    {% endif %}
+
+                                </ul>
+
+                            </nav>
+
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL TAMBAH -->
+    <div class="modal fade"
+         id="modalTambahBelanja"
+         tabindex="-1">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form method="post"
+                      action="{% url 'belanja_create' %}"
+                      class="form-tambah">
+
+                    {% csrf_token %}
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+                            Tambah Belanja
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"></button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <!-- HARI -->
+                        <div class="mb-3">
+
+                            <label for="tambahHari">Hari</label>
+
+                            <select name="hari"
+                                    id="tambahHari"
+                                    class="form-select"
+                                    required>
+
+                                <option value="" selected disabled>Pilih Hari...</option>
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat">Jumat</option>
+                                <option value="Sabtu">Sabtu</option>
+                                <option value="Minggu">Minggu</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- BAHAN -->
+                        <div class="mb-3">
+
+                            <label for="tambahBahan">Bahan</label>
+
+                            <select name="bahan"
+                                    id="tambahBahan"
+                                    class="form-select"
+                                    required>
+
+                                <option value="" selected disabled>Pilih Bahan...</option>
+                                {% for b in bahan_list %}
+                                <option value="{{ b.id }}">
+                                    {{ b.nama }} ({{ b.satuan }})
+                                </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- JUMLAH -->
+                        <div class="mb-3">
+
+                            <label for="tambahJumlah">Jumlah</label>
+
+                            <input type="number"
+                                   step="any"
+                                   min="0"
+                                   name="jumlah"
+                                   id="tambahJumlah"
+                                   class="form-control"
+                                   placeholder="0"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary btn-sm"
+                                data-bs-dismiss="modal">
+
+                            Batal
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary btn-sm">
+
+                            Simpan
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT -->
+    <div class="modal fade"
+         id="modalEditBelanja"
+         tabindex="-1">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="formEditBelanja"
+                      method="post"
+                      action=""
+                      class="form-edit">
+
+                    {% csrf_token %}
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+                            Edit Belanja
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"></button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <!-- HARI -->
+                        <div class="mb-3">
+
+                            <label for="editHari">Hari</label>
+
+                            <select name="hari"
+                                    id="editHari"
+                                    class="form-select"
+                                    required>
+
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat">Jumat</option>
+                                <option value="Sabtu">Sabtu</option>
+                                <option value="Minggu">Minggu</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- BAHAN -->
+                        <div class="mb-3">
+
+                            <label for="editBahan">Bahan</label>
+
+                            <select name="bahan"
+                                    id="editBahan"
+                                    class="form-select"
+                                    required>
+
+                                {% for b in bahan_list %}
+                                <option value="{{ b.id }}">
+                                    {{ b.nama }} ({{ b.satuan }})
+                                </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- JUMLAH -->
+                        <div class="mb-3">
+
+                            <label for="editJumlah">Jumlah</label>
+
+                            <input type="number"
+                                   step="any"
+                                   min="0"
+                                   name="jumlah"
+                                   id="editJumlah"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+
+                            Batal
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-warning">
+
+                            Update
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERT -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const formEdit = document.getElementById("formEditBelanja");
+            const editHari = document.getElementById("editHari");
+            const editBahan = document.getElementById("editBahan");
+            const editJumlah = document.getElementById("editJumlah");
+
+            document.querySelectorAll(".btn-edit-belanja").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    const hari = this.getAttribute("data-hari");
+                    const bahanId = this.getAttribute("data-bahan-id");
+                    const jumlah = this.getAttribute("data-jumlah");
+
+                    formEdit.action = `/belanja/${id}/edit/`;
+                    editHari.value = hari;
+                    editBahan.value = bahanId;
+                    editJumlah.value = jumlah;
+                });
+            });
+
+            // 1. Notifikasi Django (Muncul saat halaman load)
+            {% if messages %}
+                {% for message in messages %}
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: '{{ message|escapejs }}',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                {% endfor %}
+            {% endif %}
+
+            // 2. Konfirmasi Tambah/Edit/Hapus
+            const forms = document.querySelectorAll(".form-tambah, .form-edit, .form-delete");
+
+            forms.forEach(form => {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    let title = "Konfirmasi";
+                    let text = "Apakah Anda yakin?";
+                    let color = "#025697";
+                    let icon = "question";
+
+                    if (form.classList.contains("form-tambah")) {
+                        title = "Simpan Data?"; text = "Data belanja akan ditambahkan."; color = "#198754";
+                    } else if (form.classList.contains("form-edit")) {
+                        title = "Update Data?"; text = "Perubahan data belanja akan disimpan."; color = "#ffc107";
+                    } else if (form.classList.contains("form-delete")) {
+                        title = "Hapus Data?"; text = "Data tidak dapat dikembalikan!"; color = "#dc3545"; icon = "warning";
+                    }
+
+                    Swal.fire({
+                        title: title,
+                        text: text,
+                        icon: icon,
+                        showCancelButton: true,
+                        confirmButtonColor: color,
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Ya, Lanjutkan'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+</main>
+{% endblock %}

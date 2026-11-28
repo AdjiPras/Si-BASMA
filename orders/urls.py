@@ -92,12 +92,6 @@ urlpatterns = [
     path('pesanan/delete/<int:id>/', views.delete_pesanan, name='delete_pesanan'),
     path('pesanan/detail/<int:id>/', views.detail_pesanan_json, name='detail_pesanan_json'),
     path('pesanan/update_bahan/<int:pesanan_id>/', views.update_bahan, name='update_bahan'),
-   
-
-    # =========================
-    # REKAP
-    # =========================
-    path("rekap/", views.rekap_pesanan, name="rekap_pesanan"),
 
 
     # =========================
@@ -128,4 +122,13 @@ urlpatterns = [
     path("bahan/tambah/", views.bahan_create, name="bahan_create"),
     path("bahan/<int:pk>/edit/", views.bahan_edit, name="bahan_edit"),
     path("bahan/<int:pk>/hapus/", views.bahan_delete, name="bahan_delete"),
+
+    # =========================
+    # BELANJA & API PESANAN BELANJA
+    # =========================
+    path("belanja/", views.belanja_list, name="belanja_list"),
+    path("belanja/tambah/", views.belanja_create, name="belanja_create"),
+    path("belanja/<int:pk>/edit/", views.belanja_edit, name="belanja_edit"),
+    path("belanja/<int:pk>/hapus/", views.belanja_delete, name="belanja_delete"),
+    path("api/get-belanja/", views.get_belanja_by_hari, name="get_belanja_by_hari"),
 ]

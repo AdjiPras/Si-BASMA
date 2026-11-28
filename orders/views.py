@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.db.models import Count
 from django.db.models.functions import TruncDate
 
-from .models import Bahan, Pesanan, ItemPesanan, User, Kategori, Siklus, MenuSiklus
+from .models import Bahan, Pesanan, ItemPesanan, User, Kategori, Siklus, MenuSiklus, Belanja
 from urllib.parse import urlencode
 from django.urls import reverse
 
@@ -207,15 +207,14 @@ def kategori_delete(request, pk):
 @login_required
 def create_pesanan(request):
     try:
-        bahan_list = Bahan.objects.all()
-        siklus_list = Siklus.objects.all().order_by('nama')
+        bahan_list = Bahan.objects.all().order_by("nama")
+        hari_choices = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
         if request.method == "POST":
             pesanan = Pesanan.objects.create(
                 operator=request.user,
                 tanggal_pemesanan=request.POST.get("tanggal_pemesanan"),
-                siklus_menu_id=request.POST.get("siklus_menu"),
-                waktu_makan=request.POST.get("waktu_makan"),
+                waktu_makan=request.POST.get("waktu_makan") or "",
                 jumlah_pasien=request.POST.get("jumlah_pasien") or 0,
             )
 
@@ -225,7 +224,7 @@ def create_pesanan(request):
 
             total_item = 0
             for bahan_id, qty, keterangan in zip(bahan_ids, qtys, keterangans):
-                if qty and float(qty) > 0:
+                if bahan_id and qty and float(qty) > 0:
                     ItemPesanan.objects.create(
                         pesanan=pesanan,
                         bahan_id=bahan_id,
@@ -240,7 +239,7 @@ def create_pesanan(request):
 
         return render(request, "orders/create.html", {
             "bahan_list": bahan_list,
-            "siklus_list": siklus_list,
+            "hari_choices": hari_choices,
         })
     except Exception as e:
         logger.error(f"Error di create_pesanan: {e}", exc_info=True)
@@ -935,3 +934,150 @@ def pengguna_delete(request, pk):
     except Exception as e:
         logger.error(f"Error di pengguna_delete (pk={pk}): {e}", exc_info=True)
         return render_error_page(request, str(e))
+
+
+# =========================
+# MENU BELANJA (HARI, BAHAN, JUMLAH)
+# =========================
+@login_required
+def belanja_list(request):
+    try:
+        q = request.GET.get("q", "").strip()
+        hari = request.GET.get("hari", "").strip()
+
+        belanja_qs = Belanja.objects.select_related("bahan").order_by("hari", "bahan__nama", "-id")
+
+        if hari:
+            belanja_qs = belanja_qs.filter(hari__iexact=hari)
+
+        if q:
+            belanja_qs = belanja_qs.filter(
+                hari__icontains=q
+            ) | Belanja.objects.select_related("bahan").filter(
+                bahan__nama__icontains=q
+            )
+
+        paginator = Paginator(belanja_qs, 10)
+        page_number = request.GET.get("page")
+        page_obj = paginator.get_page(page_number)
+
+        context = {
+            "belanja_list": page_obj,
+            "page_obj": page_obj,
+            "bahan_list": Bahan.objects.all().order_by("nama"),
+            "q": q,
+            "hari_aktif": hari,
+        }
+        logger.info("Belanja list berhasil dimuat.")
+        return render(request, "orders/belanja_menu.html", context)
+    except Exception as e:
+        logger.error(f"Error di belanja_list: {e}", exc_info=True)
+        return render_error_page(request, str(e))
+
+
+@login_required
+def belanja_create(request):
+    try:
+        if request.method == "POST":
+            hari = (request.POST.get("hari") or "").strip()
+            bahan_id = request.POST.get("bahan")
+            jumlah_raw = request.POST.get("jumlah")
+
+            if not hari or not bahan_id or jumlah_raw in (None, ""):
+                messages.error(request, "Hari, bahan, dan jumlah wajib diisi.")
+                return redirect("belanja_list")
+
+            bahan = get_object_or_404(Bahan, pk=bahan_id)
+            jumlah = float(jumlah_raw)
+
+            Belanja.objects.create(
+                hari=hari,
+                bahan=bahan,
+                jumlah=jumlah
+            )
+            logger.info(f"Belanja baru ditambahkan: {hari} - {bahan.nama} ({jumlah})")
+            messages.success(request, "Data belanja berhasil ditambahkan!")
+            return redirect("belanja_list")
+
+        return redirect("belanja_list")
+    except ValueError:
+        messages.error(request, "Format jumlah harus berupa angka.")
+        return redirect("belanja_list")
+    except Exception as e:
+        logger.error(f"Error di belanja_create: {e}", exc_info=True)
+        return render_error_page(request, str(e))
+
+
+@login_required
+def belanja_edit(request, pk):
+    try:
+        belanja = get_object_or_404(Belanja, pk=pk)
+
+        if request.method == "POST":
+            hari = (request.POST.get("hari") or "").strip()
+            bahan_id = request.POST.get("bahan")
+            jumlah_raw = request.POST.get("jumlah")
+
+            if not hari or not bahan_id or jumlah_raw in (None, ""):
+                messages.error(request, "Hari, bahan, dan jumlah wajib diisi.")
+                return redirect("belanja_list")
+
+            belanja.hari = hari
+            belanja.bahan = get_object_or_404(Bahan, pk=bahan_id)
+            belanja.jumlah = float(jumlah_raw)
+            belanja.save()
+
+            logger.info(f"Belanja ID {pk} berhasil diupdate.")
+            messages.success(request, "Data belanja berhasil diupdate!")
+            return redirect("belanja_list")
+
+        return redirect("belanja_list")
+    except ValueError:
+        messages.error(request, "Format jumlah harus berupa angka.")
+        return redirect("belanja_list")
+    except Exception as e:
+        logger.error(f"Error di belanja_edit (pk={pk}): {e}", exc_info=True)
+        return render_error_page(request, str(e))
+
+
+@login_required
+def belanja_delete(request, pk):
+    try:
+        belanja = get_object_or_404(Belanja, pk=pk)
+        if request.method == "POST":
+            belanja.delete()
+            logger.info(f"Belanja ID {pk} berhasil dihapus.")
+            messages.success(request, "Data belanja berhasil dihapus!")
+            return redirect("belanja_list")
+        return redirect("belanja_list")
+    except Exception as e:
+        logger.error(f"Error di belanja_delete (pk={pk}): {e}", exc_info=True)
+        return render_error_page(request, str(e))
+
+@login_required
+def get_belanja_by_hari(request):
+    try:
+        hari = (request.GET.get("hari") or "").strip()
+        if not hari:
+            return JsonResponse({"success": True, "data": []})
+
+        belanja_items = (
+            Belanja.objects.filter(hari__iexact=hari)
+            .select_related("bahan")
+            .order_by("bahan__nama", "id")
+        )
+
+        data_bahan = [
+            {
+                "bahan_id": item.bahan.id,
+                "bahan_nama": item.bahan.nama,
+                "satuan": item.bahan.satuan,
+                "jumlah": item.jumlah,
+            }
+            for item in belanja_items
+        ]
+        logger.info(f"Data belanja untuk hari '{hari}' berhasil diambil.")
+        return JsonResponse({"success": True, "data": data_bahan})
+    except Exception as e:
+        logger.error(f"Error di get_belanja_by_hari: {e}", exc_info=True)
+        return JsonResponse({"success": False, "error": str(e)}, status=500)

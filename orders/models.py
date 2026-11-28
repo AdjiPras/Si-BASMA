@@ -174,3 +174,26 @@ class TemplateItem(models.Model):
 
     def __str__(self):
         return f"{self.bahan.nama} - {self.qty}"
+
+# =========================
+# BELANJA
+# =========================
+class Belanja(models.Model):
+    hari = models.CharField(
+        max_length=50,
+        verbose_name="Hari"
+    )
+    bahan = models.ForeignKey(
+        Bahan,
+        on_delete=models.CASCADE,
+        related_name="belanja",
+        verbose_name="Bahan"
+    )
+    jumlah = models.FloatField(
+        default=0.0,
+        verbose_name="Jumlah"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.hari} - {self.bahan.nama} ({self.jumlah} {self.bahan.satuan})"
