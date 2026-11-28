@@ -16,7 +16,7 @@
                 <div class="col-sm-6 d-flex justify-content-end">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Riwayat Pesanan</li>
                         </ol>
                     </nav>
@@ -41,22 +41,12 @@
                             <!-- TOMBOL NAVIGASI & AKSI -->
                             <div class="d-flex justify-content-between align-items-center px-3 mt-3">
                                 <div>
-                                    <!-- Tombol Baru untuk Cetak Checklist -->
                                     <button class="btn btn-warning btn-sm text-dark" id="printSelectedBtn" disabled>
                                         <i class="bi bi-printer-fill"></i>&nbsp;
                                         <b>Cetak Terpilih (<span id="selectedCount">0</span>)</b>
                                     </button>
                                 </div>
                                 <div class="text-end">
-                                    <!-- <button class="btn btn-warning btn-sm me-2" id="toggleEdit">
-                                        <i class="bi bi-pencil"> </i>&nbsp;
-                                        <b>Edit</b> 
-                                    </button> -->
-
-                                    <!-- <button class="btn btn-primary btn-sm d-none" id="saveAll">
-                                        <i class="bi bi-download"> </i>&nbsp;
-                                        <b>Simpan Perubahan</b>
-                                    </button> -->
                                 </div>
                             </div>
 
@@ -64,16 +54,14 @@
                                 <table class="table table-bordered table-hover">
                                     <thead class="text-center">
                                         <tr>
-                                            <!-- Checkbox Pilih Semua -->
                                             <th style="width: 40px">
                                                 <input type="checkbox" class="form-check-input" id="selectAll">
                                             </th>
                                             <th style="width: 50px">#</th>
                                             <th style="width: 180px">Tanggal</th>
-                                            <th style="width: 200px">Siklus</th>
-                                            <th style="width: 120px">Waktu</th>
-                                            <th style="width: 100px">Jml. Pasien</th>
-                                            <th style="width: 120px">Aksi</th>
+                                            <th style="width: 130px">Hari</th>
+                                            <th style="width: 130px">Jml. Pasien</th>
+                                            <th style="width: 140px">Aksi</th>
                                         </tr>
                                     </thead>
 
@@ -86,16 +74,14 @@
                                                 <input type="checkbox" class="form-check-input row-checkbox" data-id="{{ pesanan.id }}">
                                             </td>
 
-                                            <td class="text-center"> {{ forloop.counter0|add:page_obj.start_index }}</td>
+                                            <td class="text-center">{{ forloop.counter0|add:page_obj.start_index }}</td>
 
                                             <!-- TANGGAL -->
                                             <td class="text-center">
-                                                <!-- VIEW MODE -->
                                                 <span class="view-mode tanggal-text">
                                                     {{ pesanan.tanggal_pemesanan|date:"Y-m-d" }}
                                                 </span>
 
-                                                <!-- EDIT MODE -->
                                                 <div class="edit-mode d-none">
                                                     <input
                                                         type="date"
@@ -105,26 +91,21 @@
                                                 </div>
                                             </td>
 
-                                            <!-- SIKLUS -->
+                                            <!-- HARI -->
                                             <td class="text-center">
-                                                <span class="view-mode siklus-text">
-                                                    {{ pesanan.siklus_menu }}
+                                                <span class="view-mode hari-text">
+                                                    {{ pesanan.hari|default:"-" }}
                                                 </span>
 
-                                                <select class="form-select form-select-sm edit-mode siklus-input d-none">
-                                                    <option value="Siklus I" {% if pesanan.siklus_menu == "Siklus I" %}selected{% endif %}>Siklus I</option>
-                                                    <option value="Siklus II" {% if pesanan.siklus_menu == "Siklus II" %}selected{% endif %}>Siklus II</option>
-                                                    <option value="Siklus III" {% if pesanan.siklus_menu == "Siklus III" %}selected{% endif %}>Siklus III</option>
-                                                </select>
-                                            </td>
-
-                                            <!-- WAKTU SIKLUS -->
-                                            <td class="text-center">
-                                                <span class="view-mode waktu-text">{{ pesanan.waktu_makan|default:"-" }}</span>
-                                                <select class="form-select form-select-sm edit-mode waktu-input d-none">
-                                                    <option value="PAGI" {% if pesanan.waktu_makan == "PAGI" %}selected{% endif %}>PAGI</option>
-                                                    <option value="SIANG" {% if pesanan.waktu_makan == "SIANG" %}selected{% endif %}>SIANG</option>
-                                                    <option value="SORE" {% if pesanan.waktu_makan == "SORE" %}selected{% endif %}>SORE</option>
+                                                <select class="form-select form-select-sm edit-mode hari-input d-none">
+                                                    <option value="" {% if not pesanan.hari %}selected{% endif %}>-</option>
+                                                    <option value="Senin" {% if pesanan.hari == "Senin" %}selected{% endif %}>Senin</option>
+                                                    <option value="Selasa" {% if pesanan.hari == "Selasa" %}selected{% endif %}>Selasa</option>
+                                                    <option value="Rabu" {% if pesanan.hari == "Rabu" %}selected{% endif %}>Rabu</option>
+                                                    <option value="Kamis" {% if pesanan.hari == "Kamis" %}selected{% endif %}>Kamis</option>
+                                                    <option value="Jumat" {% if pesanan.hari == "Jumat" %}selected{% endif %}>Jumat</option>
+                                                    <option value="Sabtu" {% if pesanan.hari == "Sabtu" %}selected{% endif %}>Sabtu</option>
+                                                    <option value="Minggu" {% if pesanan.hari == "Minggu" %}selected{% endif %}>Minggu</option>
                                                 </select>
                                             </td>
 
@@ -141,18 +122,17 @@
 
                                             <!-- AKSI -->
                                             <td class="text-center">
-                                                <a href="{% url 'edit_pesanan' pesanan.id %}" class="btn btn-sm btn-primary">
+                                                <a href="{% url 'edit_pesanan' pesanan.id %}" class="btn btn-sm btn-primary" title="Edit">
                                                     <i class="bi bi-pencil"></i>
                                                 </a>
                                                 <!-- CETAK PDF -->
-                                                <button class="btn btn-sm btn-secondary btn-warning"
+                                                <button type="button" class="btn btn-sm btn-warning btn-print"
                                                     data-id="{{ pesanan.id }}" title="Cetak">
                                                     <i class="bi bi-printer"></i>
                                                 </button>
-
                                                 <!-- DELETE -->
-                                                <button class="btn btn-sm btn-danger btn-delete"
-                                                    data-id="{{ pesanan.id }}">
+                                                <button type="button" class="btn btn-sm btn-danger btn-delete"
+                                                    data-id="{{ pesanan.id }}" title="Hapus">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </td>
@@ -220,7 +200,6 @@
 <!-- AREA CETAK SINGLE -->
 <div id="print-area" class="d-none">
     <style>
-        /* Gaya Visual Minimalis */
         #print-area { padding: 40px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; }
         .print-header { border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
         .instansi-title { font-size: 24px; font-weight: bold; color: #025697; margin-bottom: 5px; }
@@ -253,7 +232,7 @@
                     <img src="{% static 'assets/images/si-basma-logo.png' %}" class="print-logo" style="width: 200px;">
                 </td>
                 <td style="width: 65%; vertical-align: middle; text-align: right;">
-                    <div class="instansi-title">INSTALASI GIZI RS BASMA</div>
+                    <!-- <div class="instansi-title">INSTALASI GIZI RS BASMA</div> -->
                     <div class="instansi-info">
                         Jl. Kaliurang KM 10, Sleman, Yogyakarta <br>
                         Telp: (0274) 123456 <br>
@@ -268,8 +247,7 @@
         <div class="row">
             <div class="col-6">
                 <p class="mb-1"><span class="info-label">Tanggal</span>: <span id="print_tanggal"></span></p>
-                <p class="mb-1"><span class="info-label">Siklus</span>: <span id="print_siklus"></span></p>
-                <p class="mb-1"><span class="info-label">Waktu</span>: <span id="print_waktu"></span></p>
+                <p class="mb-1"><span class="info-label">Hari</span>: <span id="print_hari"></span></p>
             </div>
             <div class="col-6" style="display: flex; justify-content: flex-end;">
                 <div style="text-align: left;">
@@ -313,9 +291,7 @@
             #print-area-multiple { position: absolute; left: 0; top: 0; width: 100%; }
         }
     </style>
-    <div id="multiple-records-container">
-        <!-- Template data pesanan massal akan di-inject ke sini oleh Javascript -->
-    </div>
+    <div id="multiple-records-container"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -353,7 +329,7 @@
             printSelectedBtn.classList.toggle('btn-warning', checkedCount === 0);
         }
 
-        if(selectAllCheckbox) {
+        if (selectAllCheckbox) {
             selectAllCheckbox.addEventListener('change', () => {
                 rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
                 updateSelectedCount();
@@ -377,10 +353,9 @@
 
             saveAllBtn.addEventListener('click', function () {
                 document.querySelectorAll('tr[data-id]').forEach(row => {
-                    row.querySelector('.siklus-text').innerText = row.querySelector('.siklus-input').value;
                     row.querySelector('.tanggal-text').innerText = row.querySelector('.tanggal-input').value;
+                    row.querySelector('.hari-text').innerText = row.querySelector('.hari-input').value || '-';
                     row.querySelector('.total-text').innerText = row.querySelector('.total-input').value;
-                    row.querySelector('.waktu-text').innerText = row.querySelector('.waktu-input').value;
                 });
                 document.querySelectorAll('.edit-mode').forEach(el => el.classList.add('d-none'));
                 document.querySelectorAll('.view-mode').forEach(el => el.classList.remove('d-none'));
@@ -438,8 +413,7 @@
                 Swal.close();
                 
                 document.getElementById('print_tanggal').innerText = formatTanggalIndonesia(data.tanggal);
-                document.getElementById('print_siklus').innerText = data.siklus;
-                document.getElementById('print_waktu').innerText = data.waktu;
+                document.getElementById('print_hari').innerText = data.hari || '-';
                 document.getElementById('print_total').innerText = data.total;
                 document.getElementById('print_user').innerText = data.user;
                 document.getElementById('print_tanggal_footer').innerText = formatTanggalIndonesia(data.tanggal);
@@ -502,12 +476,11 @@
                             <div class="row">
                                 <div class="col-6">
                                     <p class="mb-1"><span class="info-label"><b>Tanggal</b></span>: ${p.tanggal}</p>
-                                    <p class="mb-1"><span class="info-label"><b>Siklus</b></span>: ${p.siklus}</p>
-                                    <p class="mb-1"><span class="info-label"><b>Waktu</b></span>: ${p.waktu}</p>
+                                    <p class="mb-1"><span class="info-label"><b>Hari</b></span>: ${p.hari || '-'}</p>
+                                    <p class="mb-1"><span class="info-label"><b>Pasien</b></span>: ${p.total} Orang</p>
                                 </div>
                                 <div class="col-6" style="display: flex; justify-content: flex-end;">
                                     <div style="text-align: left;">
-                                        <p class="mb-1"><span class="info-label"><b>Pasien</b></span>: ${p.total} Orang</p>
                                         <p class="mb-1"><span class="info-label"><b>User</b></span>: ${p.user}</p>
                                     </div>
                                 </div>

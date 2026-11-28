@@ -20,7 +20,8 @@ from .models import Bahan, Pesanan, ItemPesanan, User, Kategori, Siklus, MenuSik
 from urllib.parse import urlencode
 from django.urls import reverse
 
-from django.db.models import Count, Case, When, Value, IntegerField
+from django.db.models import Count, Q, Case, When, Value, IntegerField
+from django.db.models.functions import TruncDate
 
 # Inisialisasi logger
 logger = logging.getLogger(__name__)
@@ -216,6 +217,7 @@ def create_pesanan(request):
             pesanan = Pesanan.objects.create(
                 operator=request.user,
                 tanggal_pemesanan=request.POST.get("tanggal_pemesanan"),
+                hari=request.POST.get("hari_belanja") or "",
                 waktu_makan=request.POST.get("waktu_makan") or "",
                 jumlah_pasien=request.POST.get("jumlah_pasien") or 0,
             )
@@ -268,9 +270,10 @@ def detail_pesanan_json(request, id):
         logger.info(f"Detail pesanan JSON ID {id} berhasil diambil.")
         return JsonResponse({
             "tanggal": pesanan.tanggal_pemesanan.strftime("%Y-%m-%d"),
-            "siklus": pesanan.siklus_menu.nama,
+            "hari": pesanan.hari or "-",
+            "siklus": pesanan.siklus_menu.nama if pesanan.siklus_menu else "-",
             "waktu": pesanan.waktu_makan if hasattr(pesanan, 'waktu_makan') else "-",
-            "total": pesanan.jumlah_pasien or 0, 
+            "total": pesanan.jumlah_pasien or 0,
             "user": pesanan.operator.username,
             "items": data_items
         })
@@ -330,7 +333,22 @@ def edit_pesanan(request, id):
 @login_required
 def riwayat_pesanan(request):
     try:
-        pesanan_list = Pesanan.objects.all().order_by("-id")
+        urutan_hari = Case(
+            When(hari__iexact="Senin", then=Value(1)),
+            When(hari__iexact="Selasa", then=Value(2)),
+            When(hari__iexact="Rabu", then=Value(3)),
+            When(hari__iexact="Kamis", then=Value(4)),
+            When(hari__iexact="Jumat", then=Value(5)),
+            When(hari__iexact="Sabtu", then=Value(6)),
+            When(hari__iexact="Minggu", then=Value(7)),
+            default=Value(8),
+            output_field=IntegerField(),
+        )
+
+        pesanan_list = (
+            Pesanan.objects.annotate(urutan_hari=urutan_hari)
+            .order_by("urutan_hari", "tanggal_pemesanan", "-id")
+        )
 
         paginator = Paginator(pesanan_list, 6)
         page_number = request.GET.get("page")

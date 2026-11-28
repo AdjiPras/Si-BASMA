@@ -108,11 +108,17 @@ class Pesanan(models.Model):
 
     # tanggal pemesanan (jadwal menu dikirim)
     tanggal_pemesanan = models.DateField()
+    hari = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+    )
 
     siklus_menu = models.ForeignKey(
-        'Siklus',
-        on_delete=models.CASCADE,
-        related_name='pesanan'
+        Siklus,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
     )
 
     waktu_makan = models.CharField(max_length=10)
