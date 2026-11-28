@@ -20,6 +20,8 @@ from .models import Bahan, Pesanan, ItemPesanan, User, Kategori, Siklus, MenuSik
 from urllib.parse import urlencode
 from django.urls import reverse
 
+from django.db.models import Count, Case, When, Value, IntegerField
+
 # Inisialisasi logger
 logger = logging.getLogger(__name__)
 
@@ -945,17 +947,32 @@ def belanja_list(request):
         q = request.GET.get("q", "").strip()
         hari = request.GET.get("hari", "").strip()
 
-        belanja_qs = Belanja.objects.select_related("bahan").order_by("hari", "bahan__nama", "-id")
+        urutan_hari = Case(
+            When(hari__iexact="Senin", then=Value(1)),
+            When(hari__iexact="Selasa", then=Value(2)),
+            When(hari__iexact="Rabu", then=Value(3)),
+            When(hari__iexact="Kamis", then=Value(4)),
+            When(hari__iexact="Jumat", then=Value(5)),
+            When(hari__iexact="Sabtu", then=Value(6)),
+            When(hari__iexact="Minggu", then=Value(7)),
+            default=Value(8),
+            output_field=IntegerField(),
+        )
+
+        belanja_qs = (
+            Belanja.objects.select_related("bahan")
+            .annotate(urutan_hari=urutan_hari)
+        )
 
         if hari:
             belanja_qs = belanja_qs.filter(hari__iexact=hari)
 
         if q:
             belanja_qs = belanja_qs.filter(
-                hari__icontains=q
-            ) | Belanja.objects.select_related("bahan").filter(
-                bahan__nama__icontains=q
+                Q(hari__icontains=q) | Q(bahan__nama__icontains=q)
             )
+
+        belanja_qs = belanja_qs.order_by("urutan_hari", "bahan__nama", "-id")
 
         paginator = Paginator(belanja_qs, 10)
         page_number = request.GET.get("page")
