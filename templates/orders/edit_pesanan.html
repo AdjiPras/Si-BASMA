@@ -30,7 +30,7 @@
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="card mt-2">
-                            
+
                         <!-- HEADER -->
                         <div class="card-header" style="background-color: #025697; color: aliceblue;">
                             <div class="card-title" style="font-weight: 600;">Form Edit</div>
@@ -48,62 +48,30 @@
                                                 <!-- BODY -->
                                                 <div class="card-body">
 
-                                                    <!-- PARAMETER -->
+                                                    <!-- PARAMETER (3 KOLOM: TANGGAL PESAN, HARI BELANJA, PASIEN) -->
                                                     <div class="row mb-3">
-                                                        <div class="col-md-3">
+                                                        <div class="col-md-4">
                                                             <label class="form-label" style="font-weight: bold;">Tanggal Pesan</label>
-                                                            {% if request.user.is_superuser %}
-                                                            <input type="date" class="form-control" name="tanggal_pemesanan"
-                                                                value="{{ pesanan.tanggal_pemesanan|date:'Y-m-d' }}" required>
-                                                            {% else %}
                                                             <input type="date" class="form-control" name="tanggal_pemesanan"
                                                                 value="{{ pesanan.tanggal_pemesanan|date:'Y-m-d' }}"
                                                                 readonly tabindex="-1"
                                                                 style="pointer-events: none; background-color: #e9ecef;" required>
-                                                            {% endif %}
                                                         </div>
 
-                                                        <div class="col-md-3">
-                                                            <label class="form-label" style="font-weight: bold;">Siklus</label>
-                                                            {% if request.user.is_superuser %}
-                                                            <select name="siklus_menu" id="siklus_menu" class="form-select" required>
-                                                                {% for siklus in siklus_list %}
-                                                                <option value="{{ siklus.id }}" {% if pesanan.siklus_menu_id == siklus.id %}selected{% endif %}>
-                                                                    {{ siklus.nama }}
+                                                        <div class="col-md-4">
+                                                            <label class="form-label" style="font-weight: bold;">Hari Belanja</label>
+                                                            <select name="hari_belanja" id="hari_belanja" class="form-select"
+                                                                style="pointer-events: none; background-color: #e9ecef;" tabindex="-1" required>
+                                                                <option value="">-- Pilih Hari --</option>
+                                                                {% for hari in hari_choices %}
+                                                                <option value="{{ hari }}" {% if pesanan.hari == hari %}selected{% endif %}>
+                                                                    {{ hari }}
                                                                 </option>
                                                                 {% endfor %}
                                                             </select>
-                                                            {% else %}
-                                                            <select name="siklus_menu" id="siklus_menu" class="form-select"
-                                                                style="pointer-events: none; background-color: #e9ecef;" tabindex="-1" required>
-                                                                {% for siklus in siklus_list %}
-                                                                <option value="{{ siklus.id }}" {% if pesanan.siklus_menu_id == siklus.id %}selected{% endif %}>
-                                                                    {{ siklus.nama }}
-                                                                </option>
-                                                                {% endfor %}
-                                                            </select>
-                                                            {% endif %}
                                                         </div>
 
-                                                        <div class="col-md-3">
-                                                            <label class="form-label" style="font-weight: bold;">Waktu Siklus</label>
-                                                            {% if request.user.is_superuser %}
-                                                            <select name="waktu_makan" id="waktu_makan" class="form-select" required>
-                                                                <option value="PAGI" {% if pesanan.waktu_makan == "PAGI" %}selected{% endif %}>Pagi</option>
-                                                                <option value="SIANG" {% if pesanan.waktu_makan == "SIANG" %}selected{% endif %}>Siang</option>
-                                                                <option value="SORE" {% if pesanan.waktu_makan == "SORE" %}selected{% endif %}>Sore</option>
-                                                            </select>
-                                                            {% else %}
-                                                            <select name="waktu_makan" id="waktu_makan" class="form-select"
-                                                                style="pointer-events: none; background-color: #e9ecef;" tabindex="-1" required>
-                                                                <option value="PAGI" {% if pesanan.waktu_makan == "PAGI" %}selected{% endif %}>Pagi</option>
-                                                                <option value="SIANG" {% if pesanan.waktu_makan == "SIANG" %}selected{% endif %}>Siang</option>
-                                                                <option value="SORE" {% if pesanan.waktu_makan == "SORE" %}selected{% endif %}>Sore</option>
-                                                            </select>
-                                                            {% endif %}
-                                                        </div>
-
-                                                        <div class="col-md-3">
+                                                        <div class="col-md-4">
                                                             <label class="form-label" style="font-weight: bold;">Pasien</label>
                                                             {% if request.user.is_superuser %}
                                                             <input type="number" id="pasien" name="jumlah_pasien" class="form-control"
@@ -113,7 +81,6 @@
                                                                 <small class="text-muted fw-bold">Quick Preset :</small>
                                                                 <button type="button" class="btn btn-outline-primary btn-sm preset" data-value="10">10</button>
                                                                 <button type="button" class="btn btn-outline-primary btn-sm preset" data-value="20">20</button>
-                                                                <!-- <button type="button" class="btn btn-outline-primary btn-sm preset" data-value="30">30</button> -->
                                                             </div>
                                                             {% else %}
                                                             <input type="number" id="pasien" name="jumlah_pasien" class="form-control"
@@ -259,12 +226,12 @@
 
                                                 <!-- FOOTER -->
                                                 <div class="card-footer text-end">
-                                                    <a href="{% url 'riwayat_pesanan' %}" class="btn btn-sm" 
+                                                    <a href="{% url 'riwayat_pesanan' %}" class="btn btn-sm"
                                                         style="background-color: #971802; color: aliceblue;">
                                                         Batal
                                                     </a>
-                                                    
-                                                    <button type="submit" class="btn btn-sm" 
+
+                                                    <button type="submit" class="btn btn-sm"
                                                         style="background-color: #025697; color: aliceblue;">
                                                         Simpan
                                                     </button>
@@ -283,7 +250,6 @@
     </div>
 </main>
 
-
 <script>
     function sinkronSatuanRow(row, satuanOverride) {
         const selectEl = row.querySelector("select[name='bahan[]']");
@@ -301,11 +267,9 @@
     // 1. TAMBAH BARIS
     if (addRowBtn) {
         addRowBtn.onclick = function () {
-            // Clone baris pertama sebagai template
             const firstRow = tableBody.querySelector("tr");
             const row = firstRow.cloneNode(true);
 
-            // Reset semua input di baris baru
             row.querySelectorAll("input").forEach(i => i.value = "");
             row.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
             sinkronSatuanRow(row);
@@ -321,9 +285,7 @@
         }
     });
 
-    // 2. HAPUS BARIS (EVENT DELEGATION)
-    // Listener ditaruh di tabel, bukan di tombol. 
-    // Ini membuat tombol hapus di baris yang baru muncul (atau dari database) otomatis berfungsi.
+    // 2. HAPUS BARIS
     tableBody.addEventListener("click", function (e) {
         if (e.target.closest(".remove-row")) {
             const rows = tableBody.querySelectorAll("tr");
@@ -335,23 +297,10 @@
         }
     });
 
-    // 3. HITUNG TOTAL PASIEN
-    function hitungTotal() {
-        let pasien = parseInt(document.getElementById("pasien").value || 0);
-        const totalOrang = document.getElementById("total_orang");
-        if (totalOrang) totalOrang.value = pasien;
-    }
-
-    document.addEventListener("input", function (e) {
-        if (e.target.id === "pasien") {
-            hitungTotal();
-        }
-    });
-
+    // 3. QUICK PRESET PASIEN
     document.querySelectorAll(".preset").forEach(btn => {
         btn.addEventListener("click", () => {
             document.getElementById("pasien").value = btn.dataset.value;
-            hitungTotal();
         });
     });
 
@@ -377,66 +326,34 @@
     });
 </script>
 
-<!-- AUTO-FILL RESEP -->
+<!-- AUTO-FILL DATA BELANJA BERDASARKAN HARI BELANJA -->
 <script>
-    const dropdownSiklus = document.getElementById('siklus_menu');
-    const dropdownWaktu = document.getElementById('waktu_makan');
-    const inputPasien = document.getElementById('pasien');
-    const bodyTabelBahan = document.getElementById('bahan-table');
-
-    // Variabel penampung resep dari database
-    let resepAktif = [];
-
-    // Sinkron dengan kondisi superuser pada markup di atas
+    const dropdownHari = document.getElementById('hari_belanja');
     const isSuperuser = {{ request.user.is_superuser|yesno:"true,false" }};
 
-    // Fungsi untuk menarik data dari API Django
-    function tarikDataResep() {
-        let siklusId = dropdownSiklus.value;
-        let waktuMakan = dropdownWaktu.value; // Pastikan ini nilainya 'PAGI', 'SIANG', 'SORE'
-
-        if (siklusId && waktuMakan) {
-            // Parameter harus 'waktu_makan' agar cocok dengan views.py
-            fetch(`/api/get-resep/?siklus_id=${siklusId}&waktu_makan=${waktuMakan}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        resepAktif = data.data;
-                        renderTabelBahan();
-                    }
-                });
-        }
-    }
-
-    // Buat 1 baris bahan; ikut read-only dan tidak bisa diklik jika bukan superuser
     function buatBarisBahanEdit(item) {
         const tr = document.createElement('tr');
-
-        // AMBIL NILAI ASLI (Tanpa dikalikan pasien)
-        const qtyAsli = item ? item.qty_standar : '';
+        const qtyVal = item ? item.jumlah : '';
         const readOnlyAttr = isSuperuser ? '' : ' readonly tabindex="-1" style="pointer-events: none; background-color: #e9ecef;"';
         const selectAttr = isSuperuser ? '' : ' style="pointer-events: none; background-color: #e9ecef;" tabindex="-1"';
         const satuanBgAttr = isSuperuser ? '' : ' style="background-color: #e9ecef;"';
 
-        // Kita butuh dropdown bawaan Django agar ID bahan sesuai
-        const optionsHTML = `
-            <select class="form-select select-bahan" name="bahan[]"${selectAttr}>
-                {% for bahan in bahan_list %}
-                    <option value="{{ bahan.id }}" data-satuan="{{ bahan.satuan }}">{{ bahan.nama }}</option>
-                {% endfor %}
-            </select>
-        `;
-
         tr.innerHTML = `
-            <td>${optionsHTML}</td>
+            <td>
+                <select class="form-select select-bahan" name="bahan[]"${selectAttr}>
+                    {% for bahan in bahan_list %}
+                        <option value="{{ bahan.id }}" data-satuan="{{ bahan.satuan }}">{{ bahan.nama }}</option>
+                    {% endfor %}
+                </select>
+            </td>
             <td>
                 <div class="input-group">
-                    <input type="number" step="any" min="0" name="qty[]" class="form-control" value="${qtyAsli > 0 ? qtyAsli : ''}"${readOnlyAttr}>
+                    <input type="number" step="any" min="0" name="qty[]" class="form-control" value="${qtyVal}"${readOnlyAttr}>
                     <span class="input-group-text satuan-bahan"${satuanBgAttr}>-</span>
                 </div>
             </td>
             <td>
-                <input type="text" name="keterangan[]" class="form-control" placeholder="Keterangan"${readOnlyAttr}>
+                <input type="text" name="keterangan[]" class="form-control" placeholder="Contoh: untuk diet pasien / tambahan"${readOnlyAttr}>
             </td>
             ${isSuperuser ? `
             <td class="text-center">
@@ -444,7 +361,6 @@
             </td>` : ''}
         `;
 
-        // Kunci pilihan dropdown pada bahan yang ditarik dari database
         if (item) {
             tr.querySelector('select').value = item.bahan_id;
         }
@@ -453,36 +369,34 @@
         return tr;
     }
 
-    // Fungsi untuk menggambar ulang tabel sesuai resep
-    function renderTabelBahan() {
-        // 1. Kosongkan tabel saat ini
-        bodyTabelBahan.innerHTML = '';
+    function renderTabelBelanja(items) {
+        tableBody.innerHTML = '';
 
-        // Jika resep kosong, tambahkan 1 baris kosong default
-        if (resepAktif.length === 0) {
-            bodyTabelBahan.appendChild(buatBarisBahanEdit(null));
+        if (!items || items.length === 0) {
+            tableBody.appendChild(buatBarisBahanEdit(null));
             return;
         }
 
-        // 2. Buat baris baru untuk setiap bahan di dalam resep
-        resepAktif.forEach(item => {
-            bodyTabelBahan.appendChild(buatBarisBahanEdit(item));
+        items.forEach(item => {
+            tableBody.appendChild(buatBarisBahanEdit(item));
         });
     }
 
-    // Pasang pelatuk (trigger) agar fungsi jalan otomatis
-    dropdownSiklus.addEventListener('change', tarikDataResep);
-    dropdownWaktu.addEventListener('change', tarikDataResep);
-    
-    // Jika user mengubah jumlah pasien SETELAH auto-fill muncul, tabel akan terhitung ulang otomatis!
-    inputPasien.addEventListener('input', renderTabelBahan);
-    
-    document.querySelectorAll(".preset").forEach(btn => {
-        btn.addEventListener("click", () => {
-            // Beri sedikit jeda agar nilai input terganti dulu, baru render ulang tabel
-            setTimeout(renderTabelBahan, 50); 
-        });
-    });
-</script>
+    function tarikDataBelanjaByHari() {
+        const hari = dropdownHari.value;
+        if (!hari) return;
 
+        fetch(`/api/get-belanja-by-hari/?hari=${encodeURIComponent(hari)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderTabelBelanja(data.data);
+                }
+            });
+    }
+
+    if (dropdownHari && isSuperuser) {
+        dropdownHari.addEventListener('change', tarikDataBelanjaByHari);
+    }
+</script>
 {% endblock %}

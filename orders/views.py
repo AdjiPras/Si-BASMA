@@ -286,13 +286,12 @@ def detail_pesanan_json(request, id):
 def edit_pesanan(request, id):
     try:
         pesanan = get_object_or_404(Pesanan, id=id)
-        bahan_list = Bahan.objects.all()
-        siklus_list = Siklus.objects.all().order_by('nama')
+        bahan_list = Bahan.objects.all().order_by("nama")
+        hari_choices = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
         if request.method == "POST":
-            pesanan.tanggal_pemesanan = request.POST.get("tanggal_pemesanan")
-            pesanan.siklus_menu_id = request.POST.get("siklus_menu")
-            pesanan.waktu_makan = request.POST.get("waktu_makan")
+            pesanan.tanggal_pemesanan = request.POST.get("tanggal_pemesanan") or pesanan.tanggal_pemesanan
+            pesanan.hari = pesanan.hari or (request.POST.get("hari_belanja") or "")
             pesanan.jumlah_pasien = request.POST.get("jumlah_pasien") or 0
             pesanan.save()
 
@@ -303,24 +302,24 @@ def edit_pesanan(request, id):
             keterangans = request.POST.getlist("keterangan[]")
 
             for bahan_id, qty, keterangan in zip(bahan_ids, qtys, keterangans):
-                if qty and float(qty) > 0:
+                if bahan_id and qty and float(qty) > 0:
                     ItemPesanan.objects.create(
                         pesanan=pesanan,
                         bahan_id=bahan_id,
                         qty=qty,
                         keterangan=keterangan
                     )
-            
+
             logger.info(f"Pesanan ID {id} berhasil diupdate.")
             messages.success(request, "Pesanan berhasil diupdate!")
             return redirect("riwayat_pesanan")
 
-        items = ItemPesanan.objects.filter(pesanan=pesanan)
+        items = ItemPesanan.objects.filter(pesanan=pesanan).select_related("bahan")
         return render(request, "orders/edit_pesanan.html", {
             "pesanan": pesanan,
             "items": items,
             "bahan_list": bahan_list,
-            "siklus_list": siklus_list,
+            "hari_choices": hari_choices,
         })
     except Exception as e:
         logger.error(f"Error di edit_pesanan (id={id}): {e}", exc_info=True)
@@ -333,22 +332,7 @@ def edit_pesanan(request, id):
 @login_required
 def riwayat_pesanan(request):
     try:
-        urutan_hari = Case(
-            When(hari__iexact="Senin", then=Value(1)),
-            When(hari__iexact="Selasa", then=Value(2)),
-            When(hari__iexact="Rabu", then=Value(3)),
-            When(hari__iexact="Kamis", then=Value(4)),
-            When(hari__iexact="Jumat", then=Value(5)),
-            When(hari__iexact="Sabtu", then=Value(6)),
-            When(hari__iexact="Minggu", then=Value(7)),
-            default=Value(8),
-            output_field=IntegerField(),
-        )
-
-        pesanan_list = (
-            Pesanan.objects.annotate(urutan_hari=urutan_hari)
-            .order_by("urutan_hari", "tanggal_pemesanan", "-id")
-        )
+        pesanan_list = Pesanan.objects.all().order_by("-tanggal_pemesanan", "-id")
 
         paginator = Paginator(pesanan_list, 6)
         page_number = request.GET.get("page")
