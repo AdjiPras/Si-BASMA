@@ -16,7 +16,7 @@
                 <div class="col-sm-6 d-flex justify-content-end">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Edit Pesanan</li>
                         </ol>
                     </nav>
@@ -42,15 +42,15 @@
                                     <div class="col-lg-12">
                                         <div class="card mt-2">
                                             <!-- FORM -->
-                                            <form method="post">
+                                            <form method="post" id="formEditPesanan">
                                                 {% csrf_token %}
 
                                                 <!-- BODY -->
                                                 <div class="card-body">
 
-                                                    <!-- PARAMETER (3 KOLOM: TANGGAL PESAN, HARI BELANJA, PASIEN) -->
+                                                    <!-- PARAMETER (TANGGAL PESAN, HARI BELANJA, PASIEN, NAMA PETUGAS) -->
                                                     <div class="row mb-3">
-                                                        <div class="col-md-4">
+                                                        <div class="col-md-3">
                                                             <label class="form-label" style="font-weight: bold;">Tanggal Pesan</label>
                                                             <input type="date" class="form-control" name="tanggal_pemesanan"
                                                                 value="{{ pesanan.tanggal_pemesanan|date:'Y-m-d' }}"
@@ -58,7 +58,7 @@
                                                                 style="pointer-events: none; background-color: #e9ecef;" required>
                                                         </div>
 
-                                                        <div class="col-md-4">
+                                                        <div class="col-md-3">
                                                             <label class="form-label" style="font-weight: bold;">Hari Belanja</label>
                                                             <select name="hari_belanja" id="hari_belanja" class="form-select"
                                                                 style="pointer-events: none; background-color: #e9ecef;" tabindex="-1" required>
@@ -71,7 +71,7 @@
                                                             </select>
                                                         </div>
 
-                                                        <div class="col-md-4">
+                                                        <div class="col-md-3">
                                                             <label class="form-label" style="font-weight: bold;">Pasien</label>
                                                             {% if request.user.is_superuser %}
                                                             <input type="number" id="pasien" name="jumlah_pasien" class="form-control"
@@ -88,6 +88,21 @@
                                                                 readonly tabindex="-1"
                                                                 style="pointer-events: none; background-color: #e9ecef;">
                                                             {% endif %}
+                                                        </div>
+
+                                                        <div class="col-md-3">
+                                                            <label class="form-label" style="font-weight: bold;">Nama Petugas</label>
+                                                            {% if request.user.is_superuser %}
+                                                            <input type="text" name="nama_petugas" id="nama_petugas" class="form-control"
+                                                                value="{{ pesanan.nama_petugas|default:pesanan.operator.username }}"
+                                                                placeholder="Contoh: Andri" required>
+                                                            {% else %}
+                                                            <input type="text" name="nama_petugas" id="nama_petugas" class="form-control"
+                                                                value="{{ pesanan.nama_petugas|default:pesanan.operator.username }}"
+                                                                readonly tabindex="-1"
+                                                                style="pointer-events: none; background-color: #e9ecef;" required>
+                                                            {% endif %}
+                                                            <small class="text-muted">Akun: {{ pesanan.operator.username }}</small>
                                                         </div>
                                                     </div>
 
@@ -264,7 +279,6 @@
     const tableBody = document.getElementById("bahan-table");
     const addRowBtn = document.getElementById("add-row");
 
-    // 1. TAMBAH BARIS
     if (addRowBtn) {
         addRowBtn.onclick = function () {
             const firstRow = tableBody.querySelector("tr");
@@ -285,7 +299,6 @@
         }
     });
 
-    // 2. HAPUS BARIS
     tableBody.addEventListener("click", function (e) {
         if (e.target.closest(".remove-row")) {
             const rows = tableBody.querySelectorAll("tr");
@@ -297,20 +310,15 @@
         }
     });
 
-    // 3. QUICK PRESET PASIEN
     document.querySelectorAll(".preset").forEach(btn => {
         btn.addEventListener("click", () => {
             document.getElementById("pasien").value = btn.dataset.value;
         });
     });
 
-    // Sinkronkan satuan baris awal saat halaman dimuat
     document.querySelectorAll("#bahan-table tr").forEach(tr => sinkronSatuanRow(tr));
-</script>
 
-<!-- VALIDASI BAHAN -->
-<script>
-    document.querySelector("form").addEventListener("submit", function(e) {
+    document.getElementById("formEditPesanan").addEventListener("submit", function (e) {
         let valid = false;
 
         document.querySelectorAll("input[name='qty[]']").forEach(input => {
@@ -324,10 +332,7 @@
             e.preventDefault();
         }
     });
-</script>
 
-<!-- AUTO-FILL DATA BELANJA BERDASARKAN HARI BELANJA -->
-<script>
     const dropdownHari = document.getElementById('hari_belanja');
     const isSuperuser = {{ request.user.is_superuser|yesno:"true,false" }};
 

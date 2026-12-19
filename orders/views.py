@@ -30,6 +30,24 @@ logger = logging.getLogger(__name__)
 def render_error_page(request, error_message="Terjadi kesalahan pada sistem."):
     return render(request, "orders/error.html", {"error_message": error_message}, status=500)
 
+def _get_nama_petugas(pesanan):
+    nama = (getattr(pesanan, "nama_petugas", None) or "").strip()
+    if nama:
+        return nama
+    if pesanan.operator:
+        full_name = pesanan.operator.get_full_name().strip()
+        return full_name or pesanan.operator.username
+    return "-"
+
+def _get_role_operator(user):
+    if not user:
+        return "-"
+    if user.is_superuser:
+        return "Admin"
+    if user.is_staff:
+        return "Operator"
+    return "User"
+
 # =========================
 # AUTH
 # =========================
@@ -214,8 +232,10 @@ def create_pesanan(request):
         hari_choices = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
         if request.method == "POST":
+            nama_petugas = (request.POST.get("nama_petugas") or "").strip()
             pesanan = Pesanan.objects.create(
                 operator=request.user,
+                nama_petugas=nama_petugas or None,
                 tanggal_pemesanan=request.POST.get("tanggal_pemesanan"),
                 hari=request.POST.get("hari_belanja") or "",
                 waktu_makan=request.POST.get("waktu_makan") or "",
@@ -275,6 +295,8 @@ def detail_pesanan_json(request, id):
             "waktu": pesanan.waktu_makan if hasattr(pesanan, 'waktu_makan') else "-",
             "total": pesanan.jumlah_pasien or 0,
             "user": pesanan.operator.username,
+            "role": _get_role_operator(pesanan.operator),
+            "petugas": _get_nama_petugas(pesanan),
             "items": data_items
         })
     except Exception as e:
@@ -293,6 +315,9 @@ def edit_pesanan(request, id):
             pesanan.tanggal_pemesanan = request.POST.get("tanggal_pemesanan") or pesanan.tanggal_pemesanan
             pesanan.hari = pesanan.hari or (request.POST.get("hari_belanja") or "")
             pesanan.jumlah_pasien = request.POST.get("jumlah_pasien") or 0
+            if "nama_petugas" in request.POST:
+                nama_petugas = (request.POST.get("nama_petugas") or "").strip()
+                pesanan.nama_petugas = nama_petugas or None
             pesanan.save()
 
             ItemPesanan.objects.filter(pesanan=pesanan).delete()
@@ -434,10 +459,10 @@ def detail_pesanan_multiple_json(request):
         ids = request.GET.getlist('ids[]')
         pesanan_data = []
 
-        for id in ids:
-            pesanan = get_object_or_404(Pesanan, id=id)
+        for pesanan_id in ids:
+            pesanan = get_object_or_404(Pesanan, id=pesanan_id)
             items = ItemPesanan.objects.filter(pesanan=pesanan).select_related("bahan")
-            
+
             data_items = [{
                 "bahan": item.bahan.nama,
                 "qty": item.qty,
@@ -448,14 +473,16 @@ def detail_pesanan_multiple_json(request):
             pesanan_data.append({
                 "id": pesanan.id,
                 "tanggal": pesanan.tanggal_pemesanan.strftime("%Y-%m-%d"),
+                "hari": pesanan.hari or "-",
                 "siklus": pesanan.siklus_menu.nama if pesanan.siklus_menu else "-",
                 "waktu": pesanan.waktu_makan,
                 "total": pesanan.jumlah_pasien or 0,
                 "user": pesanan.operator.username,
+                "role": _get_role_operator(pesanan.operator),
+                "petugas": _get_nama_petugas(pesanan),
                 "items": data_items
             })
-            
-        logger.info("Detail multiple pesanan JSON berhasil diambil.")
+
         return JsonResponse({"pesanan": pesanan_data})
     except Exception as e:
         logger.error(f"Error di detail_pesanan_multiple_json: {e}", exc_info=True)
@@ -508,7 +535,10 @@ def export_pdf(request, pesanan_id):
         total_orang = (pesanan.jumlah_pasien or 0) + (getattr(pesanan, 'jumlah_karyawan', 0) or 0)
         page.insert_text((x, y), f"Total Orang: {total_orang}", fontsize=12)
         y += line_height
-        page.insert_text((x, y), f"Operator: {pesanan.operator.username}", fontsize=12)
+
+        nama_petugas = _get_nama_petugas(pesanan)
+        role_operator = _get_role_operator(pesanan.operator)
+        page.insert_text((x, y), f"Petugas: {nama_petugas} ({role_operator})", fontsize=12)
         y += line_height * 2
 
         page.insert_text((x, y), f"{'No':<5}{'Bahan':<25}{'Qty':<10}{'Keterangan'}", fontsize=12)
@@ -528,7 +558,6 @@ def export_pdf(request, pesanan_id):
     except Exception as e:
         logger.error(f"Error di export_pdf (pesanan_id={pesanan_id}): {e}", exc_info=True)
         return render_error_page(request, str(e))
-
 
 # =========================
 # MASTER BAHAN

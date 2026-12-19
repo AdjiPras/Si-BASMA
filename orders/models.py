@@ -102,6 +102,12 @@ class Pesanan(models.Model):
         on_delete=models.CASCADE,
         related_name="pesanan"
     )
+    nama_petugas = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True,
+        verbose_name="Nama Petugas"
+    )
 
     # waktu pesanan dibuat (UNTUK DASHBOARD / GRAFIK)
     created_at = models.DateTimeField(auto_now_add=True)
