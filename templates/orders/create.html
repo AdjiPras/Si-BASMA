@@ -164,8 +164,8 @@
         const tr = document.createElement('tr');
         const qtyNilai = item && item.jumlah > 0 ? item.jumlah : '';
         const satuanText = item && item.satuan ? item.satuan : '-';
-        const readOnlyAttr = isSuperuser ? '' : ' readonly style="background-color: #e9ecef;"';
-        const satuanBgAttr = isSuperuser ? '' : ' style="background-color: #e9ecef;"';
+        const readOnlyAttr = ''; 
+        const satuanBgAttr = '';
 
         tr.innerHTML = `
             <td>
